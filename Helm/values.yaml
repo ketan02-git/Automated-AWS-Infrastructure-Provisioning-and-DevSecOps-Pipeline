@@ -1,8 +1,8 @@
 replicaCount: 5
 
 image:
-  repository: YOUR_ACCOUNT_ID.dkr.ecr.ap-south-1.amazonaws.com/employee-portal
-  tag: "v1"
+  repository: 622778846283.dkr.ecr.ap-south-1.amazonaws.com/employee-portal
+  tag: "v2"
   pullPolicy: IfNotPresent
 
 containerPort: 5000
@@ -19,12 +19,16 @@ service:
 
 serviceAccount:
   create: true
-  name: employee-portal
-  roleArn: ""
+  name: employee-portal-sa
+  roleArn: "arn:aws:iam::622778846283:role/EmployeePortalDynamoDBRole"
 
 config:
-  AWS_REGION: ap-south-1
-  DYNAMODB_TABLE: employee-records
+  AWS_REGION: "ap-south-1"
+  DYNAMODB_TABLE: "employee-portal-dev"
+
+secret:
+  name: employee-portal-secrets
+  key: secret-key
 
 resources:
   requests:
@@ -36,14 +40,23 @@ resources:
 
 probes:
   liveness:
-    path: /health
-    initialDelaySeconds: 20
+    path: /
+    initialDelaySeconds: 30
     periodSeconds: 15
+    timeoutSeconds: 5
+    failureThreshold: 3
 
   readiness:
-    path: /health
+    path: /
     initialDelaySeconds: 10
     periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 3
+
+  startup:
+    path: /
+    periodSeconds: 5
+    failureThreshold: 30
 
 nodeSelector: {}
 tolerations: []
