@@ -1,0 +1,102 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: employee-portal
+  labels:
+    app: employee-portal
+
+spec:
+  replicas: 4
+
+  selector:
+    matchLabels:
+      app: employee-portal
+
+  template:
+    metadata:
+      labels:
+        app: employee-portal
+
+    spec:
+      serviceAccountName: employee-portal-sa
+
+      containers:
+        - name: employee-portal
+          image: cloudketan/employee-portal:v2
+          imagePullPolicy: Always
+
+          ports:
+            - containerPort: 5000
+              name: http
+              protocol: TCP
+
+          env:
+            - name: AWS_REGION
+              value: "ap-south-1"
+
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+
+          # Check whether application is alive
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 5000
+            initialDelaySeconds: 30
+            periodSeconds: 15
+            timeoutSeconds: 5
+            failureThreshold: 3
+
+          # Check whether application can receive traffic
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 5000
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+
+          # Allow application to start before health checks
+          startupProbe:
+            httpGet:
+              path: /
+              port: 5000
+            periodSeconds: 5
+            failureThreshold: 30
+
+      restartPolicy: Always
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: employee-portal-service
+  labels:
+    app: employee-portal
+
+spec:
+  type: LoadBalancer
+
+  selector:
+    app: employee-portal
+
+  ports:
+    - name: http
+      port: 80
+      targetPort: 5000
+      protocol: TCP
+
+
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: employee-portal-sa
+  namespace: default
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::622778846283:role/EmployeePortalDynamoDBRole
