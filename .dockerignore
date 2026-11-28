@@ -1,0 +1,15 @@
+venv/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.git/
+.github/
+.env
+*.pem
+*.key
+*.tfstate
+*.tfstate.backup
+.terraform/
+tests/
+README.md

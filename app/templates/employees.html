@@ -1,0 +1,72 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Employee Records</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Registered Employees</h1>
+
+    <form method="GET" action="{{ url_for('main.employees') }}">
+        <input type="text"
+               name="employee_id"
+               value="{{ search_id }}"
+               placeholder="Search using Employee ID">
+        <button type="submit">Search</button>
+    </form>
+
+    <div class="table-wrapper">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Employee ID</th>
+                    <th>Name</th>
+                    <th>Designation</th>
+                    <th>Company</th>
+                    <th>City</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for employee in employees %}
+
+                <tr>
+                    <td>{{ employee.employee_id }}</td>
+                    <td>{{ employee.name }}</td>
+                    <td>{{ employee.designation }}</td>
+                    <td>{{ employee.company }}</td>
+                    <td>{{ employee.city }}</td>
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="5">No employees found.</td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <a href="{{ url_for('main.home') }}">
+        Back to Registration
+    </a>
+
+</div>
+
+</body>
+</html>

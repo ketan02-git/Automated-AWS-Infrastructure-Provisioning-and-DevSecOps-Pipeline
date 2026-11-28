@@ -1,0 +1,80 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Registration Portal</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Employee Registration Portal</h1>
+
+    <p class="subtitle">
+        Register employee details using AWS DynamoDB
+    </p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="message {{ category }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endwith %}
+
+    <div class="form-card">
+
+        <h2>Register New Employee</h2>
+
+        <form action="{{ url_for('main.register_employee') }}"
+              method="POST">
+
+            <label>Employee Name</label>
+            <input type="text"
+                   name="name"
+                   maxlength="100"
+                   placeholder="Enter employee name"
+                   required>
+
+            <label>Designation</label>
+            <input type="text"
+                   name="designation"
+                   maxlength="100"
+                   placeholder="Enter designation"
+                   required>
+
+            <label>Company</label>
+            <input type="text"
+                   name="company"
+                   maxlength="100"
+                   placeholder="Enter company name"
+                   required>
+
+            <label>City</label>
+            <input type="text"
+                   name="city"
+                   maxlength="100"
+                   placeholder="Enter city"
+                   required>
+
+            <button type="submit">
+                Register Employee
+            </button>
+
+        </form>
+
+        <a href="{{ url_for('main.employees') }}">
+            View Registered Employees
+        </a>
+
+    </div>
+
+</div>
+
+</body>
+</html>

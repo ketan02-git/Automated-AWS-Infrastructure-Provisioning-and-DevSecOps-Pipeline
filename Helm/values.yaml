@@ -1,0 +1,63 @@
+replicaCount: 5
+
+image:
+  repository: YOUR_ACCOUNT_ID.dkr.ecr.ap-south-1.amazonaws.com/employee-portal
+  tag: "v1"
+  pullPolicy: IfNotPresent
+
+containerPort: 5000
+
+service:
+  type: LoadBalancer
+  port: 80
+  targetPort: 5000
+
+  annotations:
+    service.beta.kubernetes.io/aws-load-balancer-type: "external"
+    service.beta.kubernetes.io/aws-load-balancer-nlb-target-type: "ip"
+    service.beta.kubernetes.io/aws-load-balancer-scheme: "internet-facing"
+
+serviceAccount:
+  create: true
+  name: employee-portal
+  roleArn: ""
+
+config:
+  AWS_REGION: ap-south-1
+  DYNAMODB_TABLE: employee-records
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+probes:
+  liveness:
+    path: /health
+    initialDelaySeconds: 20
+    periodSeconds: 15
+
+  readiness:
+    path: /health
+    initialDelaySeconds: 10
+    periodSeconds: 10
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
+
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+  hosts: []
+  tls: []
+
+httpRoute:
+  enabled: false
+
+autoscaling:
+  enabled: false
