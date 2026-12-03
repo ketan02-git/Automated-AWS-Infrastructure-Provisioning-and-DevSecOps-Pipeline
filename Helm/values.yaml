@@ -26,10 +26,6 @@ config:
   AWS_REGION: "ap-south-1"
   DYNAMODB_TABLE: "employee-portal-dev"
 
-secret:
-  name: employee-portal-secrets
-  key: secret-key
-
 resources:
   requests:
     cpu: 100m

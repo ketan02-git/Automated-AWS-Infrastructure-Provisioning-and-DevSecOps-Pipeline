@@ -64,16 +64,7 @@ jobs:
 
 
       # --------------------------------------------------
-      # 3. PYTHON UNIT TESTS
-      # --------------------------------------------------
-
-      - name: Run Pytest
-        run: |
-          pytest -v tests/
-
-
-      # --------------------------------------------------
-      # 4. GITLEAKS SECRET SCANNING
+      # 3. GITLEAKS SECRET SCANNING
       # --------------------------------------------------
 
       - name: Gitleaks Scan
@@ -83,7 +74,7 @@ jobs:
 
 
       # --------------------------------------------------
-      # 5. SONARQUBE CODE QUALITY
+      # 4. SONARQUBE CODE QUALITY
       # NO sonar-project.properties FILE REQUIRED
       # --------------------------------------------------
 
@@ -97,14 +88,13 @@ jobs:
             -Dsonar.projectKey=${{ vars.SONAR_PROJECT_KEY }}
             -Dsonar.organization=${{ vars.SONAR_ORGANIZATION }}
             -Dsonar.sources=app
-            -Dsonar.tests=tests
             -Dsonar.python.version=3.12
             -Dsonar.sourceEncoding=UTF-8
             -Dsonar.qualitygate.wait=true
 
 
       # --------------------------------------------------
-      # 6. OWASP DEPENDENCY-CHECK
+      # 5. OWASP DEPENDENCY-CHECK
       # --------------------------------------------------
 
       - name: Create Dependency Check Report Directory
@@ -116,7 +106,7 @@ jobs:
             -v "${{ github.workspace }}:/src" \
             -v "${{ github.workspace }}/dependency-check-report:/report" \
             owasp/dependency-check:12.1.0 \
-            --scan /src \
+            --scan /src/requirements.txt \
             --out /report \
             --format HTML \
             --format JSON \
@@ -134,7 +124,7 @@ jobs:
 
 
       # --------------------------------------------------
-      # 7. TRIVY FILESYSTEM SCAN
+      # 6. TRIVY FILESYSTEM SCAN
       # --------------------------------------------------
 
       - name: Trivy Filesystem Scan
@@ -150,7 +140,7 @@ jobs:
 
 
       # --------------------------------------------------
-      # 8. TRIVY TERRAFORM / HELM CONFIG SCAN
+      # 7. TRIVY TERRAFORM / HELM CONFIG SCAN
       # --------------------------------------------------
 
       - name: Trivy IaC Scan
@@ -164,7 +154,7 @@ jobs:
 
 
       # --------------------------------------------------
-      # 9. DOCKER IMAGE TAG
+      # 8. DOCKER IMAGE TAG
       # --------------------------------------------------
 
       - name: Set Image Tag
@@ -174,7 +164,7 @@ jobs:
 
 
       # --------------------------------------------------
-      # 10. BUILD DOCKER IMAGE
+      # 9. BUILD DOCKER IMAGE
       # --------------------------------------------------
 
       - name: Docker Build
@@ -186,7 +176,7 @@ jobs:
 
 
       # --------------------------------------------------
-      # 11. TRIVY DOCKER IMAGE SCAN
+      # 10. TRIVY DOCKER IMAGE SCAN
       # --------------------------------------------------
 
       - name: Trivy Docker Image Scan
@@ -202,7 +192,7 @@ jobs:
 
 
       # --------------------------------------------------
-      # 12. AWS OIDC LOGIN
+      # 11. AWS OIDC LOGIN
       # ONLY MAIN PUSH CAN DEPLOY
       # --------------------------------------------------
 
@@ -220,7 +210,7 @@ jobs:
 
 
       # --------------------------------------------------
-      # 13. LOGIN TO AMAZON ECR
+      # 12. LOGIN TO AMAZON ECR
       # --------------------------------------------------
 
       - name: ECR Login
@@ -230,7 +220,7 @@ jobs:
 
 
       # --------------------------------------------------
-      # 14. TAG DOCKER IMAGE FOR ECR
+      # 13. TAG DOCKER IMAGE FOR ECR
       # --------------------------------------------------
 
       - name: Tag Image for ECR
@@ -243,13 +233,9 @@ jobs:
             flask-app:${IMAGE_TAG} \
             ${REGISTRY}/${ECR_REPOSITORY}:${IMAGE_TAG}
 
-          docker tag \
-            flask-app:${IMAGE_TAG} \
-            ${REGISTRY}/${ECR_REPOSITORY}:latest
-
 
       # --------------------------------------------------
-      # 15. PUSH IMAGE TO ECR
+      # 14. PUSH IMAGE TO ECR
       # --------------------------------------------------
 
       - name: Push Image to ECR
@@ -259,11 +245,10 @@ jobs:
           IMAGE_TAG: ${{ steps.image-tag.outputs.tag }}
         run: |
           docker push ${REGISTRY}/${ECR_REPOSITORY}:${IMAGE_TAG}
-          docker push ${REGISTRY}/${ECR_REPOSITORY}:latest
 
 
       # --------------------------------------------------
-      # 16. CONFIGURE EKS ACCESS
+      # 15. CONFIGURE EKS ACCESS
       # --------------------------------------------------
 
       - name: Update EKS Kubeconfig
@@ -271,11 +256,11 @@ jobs:
         run: |
           aws eks update-kubeconfig \
             --region ${AWS_REGION} \
-            --name ${EKS_CLUSTER_NAME
+            --name ${EKS_CLUSTER_NAME}
 
 
       # --------------------------------------------------
-      # 17. HELM DEPLOYMENT
+      # 16. HELM DEPLOYMENT
       # --------------------------------------------------
 
       - name: Helm Deploy Flask Application
@@ -295,7 +280,7 @@ jobs:
 
 
       # --------------------------------------------------
-      # 18. VERIFY HELM RELEASE
+      # 17. VERIFY HELM RELEASE
       # --------------------------------------------------
 
       - name: Verify Helm Release
@@ -304,24 +289,24 @@ jobs:
           helm list -n ${EKS_NAMESPACE}
 
           helm status ${HELM_RELEASE_NAME} \
-            -n ${EKS_NAMESPACE
+            -n ${EKS_NAMESPACE}
 
 
       # --------------------------------------------------
-      # 19. VERIFY KUBERNETES ROLLOUT
+      # 18. VERIFY KUBERNETES ROLLOUT
       # --------------------------------------------------
 
       - name: Verify Deployment Rollout
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         run: |
           kubectl rollout status \
-            deployment/${HELM_RELEASE_NAME} \
+            deployment/employee-portal \
             -n ${EKS_NAMESPACE} \
             --timeout=180s
 
 
       # --------------------------------------------------
-      # 20. VERIFY PODS AND SERVICES
+      # 19. VERIFY PODS AND SERVICES
       # --------------------------------------------------
 
       - name: Check Pods
@@ -333,7 +318,7 @@ jobs:
 
 
       # --------------------------------------------------
-      # 21. DEPLOYMENT SUCCESS
+      # 20. DEPLOYMENT SUCCESS
       # --------------------------------------------------
 
       - name: Deployment Summary

@@ -51,13 +51,6 @@ spec:
             - configMapRef:
                 name: {{ .Release.Name }}-config
 
-          env:
-            - name: SECRET_KEY
-              valueFrom:
-                secretKeyRef:
-                  name: {{ .Values.secret.name }}
-                  key: {{ .Values.secret.key }}
-
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
 

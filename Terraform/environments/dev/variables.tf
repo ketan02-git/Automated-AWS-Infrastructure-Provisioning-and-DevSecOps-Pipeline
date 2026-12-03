@@ -84,7 +84,7 @@ variable "node_max_size" {
 variable "dynamodb_table_name" {
   description = "Employee DynamoDB table name"
   type        = string
-  default     = "employee-records"
+  default     = "employee-portal-dev"
 }
 
 variable "dynamodb_deletion_protection" {
